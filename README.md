@@ -1,56 +1,29 @@
-# Welcome to your Expo app 👋
+# Pay Calculator
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+COMP3074 Assignment 2. Enter hours worked, hourly rate, and tax rate, then tap Calculate pay. Enter 15 for a tax rate of 15%. The first 40 hours use the regular rate. Extra hours use 1.5 times that rate. Tax is calculated on regular pay.
 
-## Get started
+## Run on Android
 
-1. Install dependencies
+1. Start the Android emulator.
+2. Run `npm install` to install the libraries.
+3. Run `npm run android` to open the app in Expo Go.
 
-   ```bash
-   npm install
-   ```
+## App files
 
-2. Start the app
+- [src/app/index.tsx](src/app/index.tsx) shows the inputs, validation message, and pay results.
+- [src/utils/pay.ts](src/utils/pay.ts) checks the inputs and calculates regular pay, overtime, total pay, and tax.
+- [src/app/_layout.tsx](src/app/_layout.tsx) sets up the drawer menu.
+- [src/app/about.tsx](src/app/about.tsx) shows my name and student ID.
 
-   ```bash
-   npx expo start
-   ```
+## Project files
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `app.json` sets the app name, icons, splash screen, and other Expo options.
+- `package.json` lists the libraries and commands. `package-lock.json` records the exact versions npm installed.
+- `tsconfig.json` sets the TypeScript options. Expo generates `expo-env.d.ts` so TypeScript can find Expo's types.
+- `eslint.config.js` sets the rules used by `npm run lint`.
+- `.gitignore` lists local and generated files Git should skip.
+- `assets/` holds the app icons and splash image. `assets/expo.icon/icon.json` describes the layers of the iOS icon.
+- `scripts/reset-project.js` is the Expo starter reset script. It replaces the current app source with a blank starter.
+- `.expo/` stores local Expo data. npm installs the libraries in `node_modules/`.
+- `.idea/` holds Android Studio settings. `.vscode/settings.json` holds editor settings and `.vscode/extensions.json` lists suggested extensions.
+- `LICENSE` contains the project's license.

@@ -1,98 +1,94 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { Button, Keyboard, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { calculatePay, type PayResult } from '@/utils/pay';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
+
+// Show a dash until there is an amount to display.
+function showMoney(amount?: number) {
+  return amount === undefined ? '—' : money.format(amount);
 }
 
-export default function HomeScreen() {
+// Collects the three inputs and shows the pay breakdown.
+export default function MainScreen() {
+  const [hours, setHours] = useState('');
+  const [rate, setRate] = useState('');
+  const [taxRate, setTaxRate] = useState('');
+  const [pay, setPay] = useState<PayResult | null>(null);
+  const [error, setError] = useState('');
+
+  // Clear the old result when any input changes.
+  function clearResult() {
+    setPay(null);
+    setError('');
+  }
+
+  // Show either a validation message or the finished calculation.
+  function handleCalculate() {
+    Keyboard.dismiss();
+    const result = calculatePay(hours, rate, taxRate);
+    if (typeof result === 'string') {
+      setError(result);
+      setPay(null);
+      return;
+    }
+    setError('');
+    setPay(result);
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text>Hours worked</Text>
+      <TextInput
+        accessibilityLabel="Hours worked"
+        style={styles.input}
+        inputMode="decimal"
+        value={hours}
+        onChangeText={(text) => {
+          setHours(text);
+          clearResult();
+        }}
+      />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <Text>Hourly rate ($)</Text>
+      <TextInput
+        accessibilityLabel="Hourly rate ($)"
+        style={styles.input}
+        inputMode="decimal"
+        value={rate}
+        onChangeText={(text) => {
+          setRate(text);
+          clearResult();
+        }}
+      />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <Text>Tax rate (%)</Text>
+      <TextInput
+        accessibilityLabel="Tax rate (%)"
+        style={styles.input}
+        inputMode="decimal"
+        value={taxRate}
+        onChangeText={(text) => {
+          setTaxRate(text);
+          clearResult();
+        }}
+      />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <Button title="Calculate pay" onPress={handleCalculate} />
+      {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+
+      <Text>Regular pay: {showMoney(pay?.regularPay)}</Text>
+      <Text>Overtime pay: {showMoney(pay?.overtimePay)}</Text>
+      <Text>Total pay: {showMoney(pay?.totalPay)}</Text>
+      <Text>Tax: {showMoney(pay?.tax)}</Text>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  screen: { backgroundColor: '#FFFFFF' },
+  content: { padding: 20, gap: 10 },
+  input: { borderWidth: 1, borderColor: '#777777', borderRadius: 4, padding: 10 },
+  error: { color: '#A22229' },
 });
